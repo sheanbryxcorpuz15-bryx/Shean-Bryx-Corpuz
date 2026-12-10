@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quick Quiz</title>
+<meta name="claude:search" content="A mobile practice and exam quiz app on programming, computers, web, security and data. Choose topics, question count, practice or exam mode and an optional timer. Has 220 questions on 20 topics including history, animals, sports, food, music and language, science, space, math, geography and tech history, with five tabs (Play, Arena, AI, Stats, Me), AI tutor and AI quiz maker, unique challenge codes, survival mode, daily reward, a profile with a log-in popup on first open, smart practice, a performance report, smooth animations, true or false, starred questions, spaced-repetition review, a 60-second sprint, flashcard study mode, daily goal, weekly summary, unlockable colors, CSV import, a study sheet and friend challenge codes, question writing from an uploaded module file (with an offline fill-in-the-blank option), sound effects, optional background music, score sharing, 50/50 hints, points, streaks, daily streaks, badges, levels, score history, topic accuracy and a mistake bank, and lets you add your own questions. Works like a study flashcard app and can be added to a phone home screen.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b3a67">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quick Quiz">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#f6f2ff;--card:#fff;--ink:#1c2340;--mute:#5d6685;--line:#dde2f0;--accent:#5b3df5;--on:#fff;--ok:#1f8a5b;--okbg:#dff4ea;--bad:#c2410c;--badbg:#fde7dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131829;--card:#1d2440;--ink:#eef0fa;--mute:#9aa3c4;--line:#2c3558;--accent:#a99bff;--on:#131829;--ok:#5fd6a0;--okbg:#183a2e;--bad:#ff9a6b;--badbg:#42261b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131829;--card:#1d2440;--ink:#eef0fa;--mute:#9aa3c4;--line:#2c3558;--accent:#a99bff;--on:#131829;--ok:#5fd6a0;--okbg:#183a2e;--bad:#ff9a6b;--badbg:#42261b;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Fredoka","Trebuchet MS","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+main{max-width:520px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:2rem;margin:8px 0 4px;letter-spacing:-.02em}
+h2{font-size:1.25rem;line-height:1.35;margin:18px 0 10px}
+h3{font-size:1rem;margin:22px 0 8px}
+p{color:var(--mute);line-height:1.5;margin:0 0 14px}
+button{font:inherit;color:inherit;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chip{border:2px solid var(--line);background:var(--card);padding:9px 14px;border-radius:999px;font-weight:600}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.primary{width:100%;background:var(--accent);color:var(--on);border:0;border-radius:14px;padding:16px;font-weight:700;font-size:1.05rem}
+.primary:disabled{opacity:.4}
+.ghost{width:100%;background:transparent;border:2px solid var(--line);border-radius:14px;padding:13px;font-weight:600;margin-top:10px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.bar.t i{background:var(--bad);transition:none}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:.9rem;margin:10px 0 0}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:15px 16px;margin-bottom:10px;font-size:1rem}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.why{background:var(--card);border-left:4px solid var(--accent);padding:12px 14px;border-radius:8px;margin:6px 0 16px;line-height:1.45}
+.ring{display:block;margin:10px auto 6px;width:170px;height:170px}
+.big{font-size:2.6rem;font-weight:800;fill:var(--ink)}
+.topic{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.rev{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:10px;line-height:1.45}
+.rev b{display:block;margin-bottom:4px}
+.small{font-size:.9rem;color:var(--mute)}
+.tt{background:none;border:0;font-size:1.3rem;padding:4px 8px}
+.stat{display:flex;gap:8px;margin:12px 0}
+.stat div{flex:1;background:var(--card);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.2rem}
+.pill{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:5px}
+.pill i{display:block;height:100%;background:var(--ok)}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:11px;margin-bottom:8px}
+.del{background:none;border:0;color:var(--bad);font-weight:600}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes pop{40%{transform:scale(1.04)}}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes grow{from{width:0}}
+@keyframes draw{from{stroke-dasharray:0 999}}
+#app>*{animation:rise .35s ease backwards}
+#app>*:nth-child(2){animation-delay:.04s}#app>*:nth-child(3){animation-delay:.08s}#app>*:nth-child(4){animation-delay:.12s}#app>*:nth-child(5){animation-delay:.16s}#app>*:nth-child(n+6){animation-delay:.2s}
+.opt{animation:rise .3s ease backwards}
+.opt:nth-child(2){animation-delay:.06s}.opt:nth-child(3){animation-delay:.12s}.opt:nth-child(4){animation-delay:.18s}
+.opt.ok{animation:pop .35s ease}.opt.bad{animation:shake .4s ease}
+.why{animation:rise .3s ease backwards}
+button{transition:transform .12s,background .2s,border-color .2s,opacity .2s}
+button:active:not(:disabled){transform:scale(.97)}
+.pill i{animation:grow .8s ease-out}
+.ring circle:nth-child(2){animation:draw 1s ease-out}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(5,1fr);border-bottom:2px solid var(--line);margin:8px 0 8px}
+.tb{background:none;border:0;padding:13px 4px;font-weight:700;color:var(--mute);font-size:1rem}
+.tb.on{color:var(--accent)}
+.tabs i{position:absolute;left:0;bottom:-2px;width:20%;height:3px;border-radius:3px;background:var(--accent);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.tabs.r i{transform:translateX(100%)}
+body{background:radial-gradient(800px 380px at 105% -8%,color-mix(in srgb,var(--accent) 24%,transparent),transparent),radial-gradient(600px 360px at -10% 12%,rgba(255,79,163,.15),transparent),var(--bg);background-attachment:fixed}
+h1{font-weight:700}
+.primary{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 50%,#ff4fa3));box-shadow:0 10px 22px -10px var(--accent)}
+.stat div,.rev,.quote,.opt{box-shadow:0 8px 18px -12px rgba(60,40,140,.45)}
+.ghost{border-radius:16px;background:var(--card)}
+.hero{border-radius:24px;padding:18px;margin:6px 0 12px;color:var(--on);background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 45%,#ff4fa3));box-shadow:0 16px 30px -14px var(--accent)}
+.hero .av{width:58px;height:58px;border-radius:50%;font-size:2.2rem;display:grid;place-items:center;background:color-mix(in srgb,var(--on) 22%,transparent);animation:bob 2.6s ease-in-out infinite}
+.xb{height:10px;border-radius:10px;margin:14px 0 6px;background:color-mix(in srgb,var(--on) 25%,transparent);overflow:hidden}.xb i{display:block;height:100%;background:var(--on);border-radius:10px;animation:grow .9s ease-out}
+.quote{background:var(--card);border-left:5px solid var(--accent);border-radius:16px;padding:12px 14px;margin:0 0 12px;font-weight:600;line-height:1.4}
+.mod{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(20,10,50,.65);animation:fade .25s}
+.mc{background:var(--card);border-radius:26px;padding:22px;width:100%;max-width:380px;animation:rise .4s ease}
+.avs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.avs button{font-size:1.7rem;border:3px solid transparent;border-radius:16px;background:var(--bg);padding:6px 10px}.avs button.on{border-color:var(--accent)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:60;background:var(--accent);color:var(--on);padding:12px 18px;border-radius:999px;font-weight:700;box-shadow:0 12px 24px -10px var(--accent);animation:toast 2.6s ease forwards;transform:translateX(-50%)}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:scaleY(0)}}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-14px)}12%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tb{padding:8px 0 9px;font-size:.72rem;line-height:1.25}.tb span{display:block;font-size:1.3rem}
+.hero{background-size:200% 200%;animation:shine 9s ease infinite}
+#go:not(:disabled){animation:glow 2.4s ease-in-out infinite}
+@keyframes shine{50%{background-position:100% 50%}}
+@keyframes glow{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 22%,transparent)}}
+.msg{padding:10px 12px;border-radius:14px;margin:0 0 8px;line-height:1.45;white-space:pre-wrap;background:var(--card)}.msg.me{background:var(--accent);color:var(--on);margin-left:24px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var B=[
+["Programming","Which loop is best when you know how many times to repeat?",["while True","for loop","if statement","try block"],1,"A for loop is made for a known number of repeats."],
+["Programming","What does a variable do?",["Draws on the screen","Stores a value under a name","Ends the program","Repeats code"],1,"A variable gives a name to a stored value."],
+["Programming","In Python, what is 7 // 2?",["3.5","4","3","2"],2,"// is floor division, so 7 // 2 gives 3."],
+["Programming","Which of these is a Boolean value?",["\"hello\"","42","3.14","True"],3,"Booleans are only True or False."],
+["Programming","What does a function do?",["Deletes files","Groups reusable code under a name","Draws a border","Slows the program"],1,"Functions let you reuse code by calling its name."],
+["Computers","Which part is called the brain of the computer?",["CPU","Monitor","Keyboard","Speaker"],0,"The CPU runs instructions and does the calculations."],
+["Computers","Which memory is erased when the power is off?",["Hard drive","SSD","RAM","USB flash drive"],2,"RAM is volatile, so it loses data without power."],
+["Computers","How many bits are in one byte?",["4","8","16","10"],1,"1 byte = 8 bits."],
+["Computers","Which of these is an output device?",["Mouse","Scanner","Microphone","Monitor"],3,"A monitor shows results, so it outputs."],
+["Computers","Which stores data permanently?",["RAM","Cache","SSD","Register"],2,"An SSD keeps data without power."],
+["Web","What is HTML used for?",["Styling pages","Structuring web pages","Storing databases","Encrypting data"],1,"HTML defines the structure and content of a page."],
+["Web","Which language styles a web page?",["CSS","SQL","C","XML"],0,"CSS controls colors, fonts and layout."],
+["Web","What does HTTPS add compared with HTTP?",["Faster images","Encryption","More colors","Bigger pages"],1,"The S means the connection is encrypted."],
+["Web","What does URL stand for?",["Unified Run Link","Uniform Resource Locator","Universal Reading List","User Resource Line"],1,"A URL is a web address."],
+["Web","Which of these is a web browser?",["Chrome","Excel","Python","Router"],0,"Chrome loads and displays web pages."],
+["Security","Which password is strongest?",["password123","Qwerty","T7!kq9#Lm2vR","12345678"],2,"Long, random and mixed characters resist guessing."],
+["Security","What is phishing?",["A fast network","Fake messages that steal your info","A backup method","A type of RAM"],1,"Phishing tricks people into giving up passwords or data."],
+["Security","What does a firewall do?",["Cools the CPU","Filters network traffic","Edits photos","Speeds up Wi-Fi"],1,"It blocks or allows traffic by rules."],
+["Security","What is two-factor authentication?",["Two passwords that match","A second proof of identity","Two accounts","A double backup"],1,"It adds a code or device check after your password."],
+["Security","Why should you update software?",["To fix security holes","To use more storage","To slow things down","To reset passwords"],0,"Updates patch known vulnerabilities."],
+["Data","What is SQL used for?",["Styling pages","Querying databases","Editing video","Drawing shapes"],1,"SQL asks questions of, and changes, databases."],
+["Data","Which is a spreadsheet file type?",[".mp3",".xlsx",".png",".exe"],1,".xlsx is the Excel workbook format."],
+["Data","One row in a database table is called a…",["Field","Record","Column","Key"],1,"A row is a record; a column is a field."],
+["Data","What is the average of 2, 4 and 6?",["3","4","5","6"],1,"(2 + 4 + 6) / 3 = 4."],
+["Data","CSV stands for…",["Comma-Separated Values","Computer Saved Version","Column Sort View","Coded Style Value"],0,"CSV files store table data separated by commas."],
+["Networks","What does an IP address identify?",["A website’s color","A device on a network","A file size","A password"],1,"It is the address used to deliver data to a device."],
+["Networks","Which device connects a home network to the internet?",["Router","Printer","Webcam","Scanner"],0,"A router passes traffic between your network and the internet."],
+["Networks","What does DNS do?",["Encrypts email","Compresses video","Turns domain names into IP addresses","Prints pages"],2,"DNS is the internet’s phone book for names."],
+["Networks","Which unit measures internet speed?",["Volts","Mbps","RPM","Pixels"],1,"Mbps means megabits per second."],
+["Networks","What does Wi-Fi provide?",["Wireless network access","Extra RAM","Virus removal","File storage"],0,"Wi-Fi connects devices to a network without cables."],
+["Logic","What is True and False in Python?",["True","False","1","None"],1,"and is True only when both sides are True."],
+["Logic","What is binary 1010 as a decimal number?",["8","12","10","5"],2,"8 + 2 = 10."],
+["Logic","What comes next: 2, 4, 8, 16, …?",["24","30","20","32"],3,"Each number doubles."],
+["Logic","Which Python operator checks equality?",["=","!=","==","=>"],2,"= assigns a value, while == compares two values."],
+["Logic","What is 15 % 4 in Python?",["3","4","1","0"],0,"% gives the remainder: 15 = 3×4 + 3."],
+["Programming","What is a list in Python?",["A single number","An ordered collection of items","A loop","An error"],1,"Lists hold many items in order."],
+["Programming","What is a bug?",["A mistake in code","A fast program","A comment","A keyboard key"],0,"Debugging means finding and fixing bugs."],
+["Programming","What does print() do?",["Reads a file","Shows output on screen","Deletes variables","Stops Python"],1,"print() displays values as output."],
+["Programming","Which symbol starts a comment in Python?",["//","<!--","#","**"],2,"Python ignores everything after # on that line."],
+["Programming","What does an if statement do?",["Repeats forever","Runs code only when a condition is true","Defines a class","Imports a file"],1,"It makes decisions in your program."],
+["Computers","What does an operating system do?",["Manages hardware and runs programs","Only plays music","Cools the CPU","Draws icons only"],0,"Windows, Android and iOS are operating systems."],
+["Computers","Which is an input device?",["Printer","Speaker","Keyboard","Monitor"],2,"A keyboard sends data into the computer."],
+["Computers","Which storage unit is the largest?",["Kilobyte","Gigabyte","Megabyte","Byte"],1,"Byte < KB < MB < GB."],
+["Computers","What is a file extension?",["The end of a file name showing its type","A bigger hard drive","A cable","A password"],0,"For example .pdf or .jpg."],
+["Computers","What is cloud storage?",["A weather app","A faster CPU","A USB port","Files kept on internet servers"],3,"You reach your files from any device online."],
+["AI","What does AI stand for?",["Automatic Input","Artificial Intelligence","Advanced Internet","Applied Interface"],1,"AI means Artificial Intelligence."],
+["AI","What is machine learning?",["Typing faster","A type of keyboard","Computers learning patterns from data","Repairing machines"],2,"Models improve by finding patterns in examples."],
+["AI","What is a chatbot?",["A program that talks with users","A virus","A cable","A hard drive"],0,"Chatbots reply to messages in conversation."],
+["AI","Why can AI answers be wrong?",["It never uses data","It can learn from imperfect data and make mistakes","It cannot read","It is always random"],1,"Always double-check important answers."],
+["AI","What is training data?",["A backup disk","A game level","The model’s battery","Examples used to teach a model"],3,"Models learn from the examples they are trained on."],
+["Data","What is a primary key?",["A password","A unique ID for each record","The first column always","A backup"],1,"It tells records apart, such as a student ID."],
+["Data","Which chart best shows parts of a whole?",["Line chart","Scatter plot","Pie chart","Histogram"],2,"Pie slices show each share of the total."],
+["Data","What is the median of 1, 3 and 9?",["3","4.3","9","1"],0,"The median is the middle value when sorted."],
+["Data","What does a backup protect against?",["Slow Wi-Fi","Data loss","Bad spelling","Screen glare"],1,"Backups let you restore lost or damaged files."],
+["Data","What is big data?",["A big monitor","Large font","A long password","Extremely large datasets"],3,"It is data too large for simple tools to handle."],
+["Web","What does JavaScript mainly add to pages?",["Interactivity","Page color only","Hosting","Storage space"],0,"JavaScript makes pages respond to users."],
+["Web","What is a hyperlink?",["A cable","A font","A clickable link to another page","A style rule"],2,"Clicking it takes you to another page or file."],
+["Web","Which HTML tag makes the largest heading?",["<h6>","<h1>","<p>","<head>"],1,"<h1> is the top-level heading."],
+["Web","What is a web server?",["A browser","A keyboard","A computer that delivers web pages","A router only"],2,"Servers send pages to your browser when asked."],
+["Web","What does responsive design mean?",["Fixed width only","Pages with sound","Slow loading","The layout adapts to screen size"],3,"Responsive pages fit phones, tablets and desktops."],
+["Python","What does len([1, 2, 3]) return?",["2","3","4","Error"],1,"len() counts the items in a list."],
+["Python","Which keyword defines a function in Python?",["func","define","def","fun"],2,"Functions start with def."],
+["Python","What is the data type of 3.14?",["int","str","float","bool"],2,"Numbers with decimals are floats."],
+["Python","What does input() do?",["Reads text typed by the user","Prints a message","Imports a module","Ends a loop"],0,"input() waits for the user to type."],
+["Python","What is 'Hi' + '!' in Python?",["Hi!","Hi !","Error","Hi+!"],0,"+ joins strings together."],
+["Python","How many times does a loop over range(3) run?",["2","4","3","1"],2,"range(3) gives 0, 1 and 2."],
+["Python","Which brackets create a list?",["( )","{ }","< >","[ ]"],3,"Lists use square brackets."],
+["Python","What does the break statement do?",["Skips one loop turn","Exits the loop","Restarts the program","Deletes the loop"],1,"break stops the loop right away."],
+["Networks","What does HTTP stand for?",["HyperText Transfer Protocol","High Transfer Text Page","Host Terminal Transfer Process","Hyper Tool Transfer Path"],0,"HTTP is the protocol browsers use to fetch pages."],
+["Networks","Which cable carries data as pulses of light?",["Copper","Fiber optic","Coaxial","Power cable"],1,"Fiber optic cables are fast and carry light signals."],
+["Networks","What is a LAN?",["A network in a small area, like a school","A worldwide network","A type of virus","A web browser"],0,"LAN means Local Area Network."],
+["Security","What is malware?",["A fast CPU","A secure password","Software designed to cause harm","A backup drive"],2,"Viruses and ransomware are kinds of malware."],
+["Security","What is encryption?",["Deleting files","Scrambling data so only the right people can read it","Making files bigger","Speeding up Wi-Fi"],1,"Only someone with the key can unscramble the data."],
+["Security","What should you do with a suspicious link?",["Click it quickly","Forward it to everyone","Do not click it and report it","Reply with your password"],2,"Suspicious links often lead to phishing or malware."],
+["AI","Which is an example of AI in daily life?",["A voice assistant","A light switch","A paper map","A pencil"],0,"Voice assistants use AI to understand speech."],
+["AI","What is bias in AI?",["A faster model","A kind of chip","Unfair patterns learned from data","A password rule"],2,"Biased training data can lead to unfair results."],
+["Logic","What is an algorithm?",["A type of cable","A step-by-step set of instructions","A website","A screen size"],1,"Algorithms solve problems in clear steps."],
+["Logic","What is NOT False?",["False","True","0","None"],1,"NOT flips a Boolean value."],
+["Logic","What is 2 to the power of 5?",["10","25","32","16"],2,"2 × 2 × 2 × 2 × 2 = 32."],
+["Programming","True or false: A variable’s value can change while a program runs.",["True","False"],0,"That is why it is called a variable."],
+["Computers","True or false: RAM keeps its data when the power is off.",["True","False"],1,"RAM is volatile and loses its data without power."],
+["Web","True or false: HTML is used to do calculations.",["True","False"],1,"HTML structures page content. Languages like JavaScript do the calculating."],
+["Security","True or false: Using the same password everywhere is safe.",["True","False"],1,"If one site leaks it, every account is at risk."],
+["Data","True or false: A spreadsheet cell can contain a formula.",["True","False"],0,"Formulas calculate values from other cells."],
+["Networks","True or false: A router can connect your devices to the internet.",["True","False"],0,"Routers pass traffic between networks."],
+["Logic","True or false: Binary uses only the digits 0 and 1.",["True","False"],0,"Binary is base 2."],
+["AI","True or false: AI systems are always correct.",["True","False"],1,"AI can make mistakes, so check important answers."],
+["Python","True or false: Python uses indentation to group code.",["True","False"],0,"Indented lines belong to the block above them."],
+["Computers","True or false: An output device sends data into the computer.",["True","False"],1,"Input devices send data in. Output devices show results."],
+["Science","Which gas do plants absorb for photosynthesis?",["Oxygen","Carbon dioxide","Nitrogen","Helium"],1,"Plants turn CO2 and light into sugar."],
+["Science","What is H2O?",["Salt","Hydrogen","Water","Oxygen"],2,"Two hydrogen atoms and one oxygen atom."],
+["Science","What force pulls objects toward Earth?",["Magnetism","Gravity","Friction","Sound"],1,"Gravity pulls masses together."],
+["Science","At what temperature does water boil at sea level?",["50°C","90°C","100°C","120°C"],2,"Water boils at 100°C."],
+["Science","Which organ pumps blood around the body?",["Lungs","Brain","Liver","Heart"],3,"The heart is a muscle that pumps blood."],
+["Science","What is at the center of an atom?",["Nucleus","Electron","Cell","Orbit"],0,"Protons and neutrons sit in the nucleus."],
+["Science","Which is a renewable energy source?",["Coal","Solar","Oil","Gas"],1,"Sunlight does not run out."],
+["Science","What do we call animals that eat only plants?",["Carnivores","Omnivores","Herbivores","Predators"],2,"Herbivores eat plants."],
+["Science","Which part of a cell holds its DNA?",["Membrane","Nucleus","Wall","Vacuole"],1,"The nucleus stores genetic material."],
+["Science","What is the hardest natural substance?",["Gold","Iron","Diamond","Quartz"],2,"Diamond is the hardest natural material."],
+["Science","True or false: Sound travels faster than light.",["True","False"],1,"Light is far faster than sound."],
+["Science","True or false: Water freezes at 0°C.",["True","False"],0,"0°C is water’s freezing point."],
+["Space","Which planet is closest to the Sun?",["Venus","Mercury","Mars","Earth"],1,"Mercury orbits closest."],
+["Space","Which planet is called the Red Planet?",["Mars","Jupiter","Saturn","Mercury"],0,"Iron oxide dust makes Mars look red."],
+["Space","What is the largest planet in our solar system?",["Saturn","Neptune","Jupiter","Earth"],2,"Jupiter is the biggest."],
+["Space","What is the Moon?",["A star","Earth’s natural satellite","A planet","A comet"],1,"It orbits Earth."],
+["Space","What do we call a huge group of stars held together by gravity?",["Galaxy","Orbit","Comet","Crater"],0,"Galaxies hold billions of stars."],
+["Space","Which galaxy contains our solar system?",["Andromeda","Milky Way","Sombrero","Whirlpool"],1,"We live in the Milky Way."],
+["Space","How many planets are in our solar system?",["7","9","8","10"],2,"There are eight planets."],
+["Space","What keeps planets in orbit around the Sun?",["Friction","Magnetism","Wind","Gravity"],3,"The Sun’s gravity holds them."],
+["Space","True or false: The Sun is a star.",["True","False"],0,"It is the star at the center of our system."],
+["Space","True or false: Sound can travel through empty space.",["True","False"],1,"Sound needs matter to travel through."],
+["Math","What is 12 × 12?",["124","144","154","122"],1,"12 × 12 = 144."],
+["Math","What is 25% of 200?",["25","40","50","75"],2,"A quarter of 200 is 50."],
+["Math","What is the square root of 81?",["8","9","7","10"],1,"9 × 9 = 81."],
+["Math","How many degrees are in a right angle?",["45","180","90","360"],2,"A right angle is 90°."],
+["Math","What is 3/4 as a decimal?",["0.34","0.75","0.5","0.25"],1,"3 ÷ 4 = 0.75."],
+["Math","What is the area of a 5 by 4 rectangle?",["9","18","20","16"],2,"Area = length × width."],
+["Math","What is the next prime number after 7?",["9","11","10","13"],1,"9 and 10 have other factors."],
+["Math","What is 100 ÷ 8?",["13","12","15","12.5"],3,"100 ÷ 8 = 12.5."],
+["Math","True or false: Zero is an even number.",["True","False"],0,"It divides evenly by 2."],
+["Math","True or false: A triangle has four sides.",["True","False"],1,"Triangles have three sides."],
+["Geography","What is the largest ocean?",["Atlantic","Indian","Pacific","Arctic"],2,"The Pacific covers about a third of Earth."],
+["Geography","Which continent is the Sahara Desert on?",["Asia","Africa","Australia","Europe"],1,"The Sahara is in northern Africa."],
+["Geography","What is the capital of Japan?",["Tokyo","Seoul","Beijing","Osaka"],0,"Tokyo is Japan’s capital."],
+["Geography","What is the capital of France?",["Lyon","Madrid","Paris","Rome"],2,"Paris is France’s capital."],
+["Geography","What is the capital of the Philippines?",["Cebu","Manila","Davao","Baguio"],1,"Manila is the capital."],
+["Geography","Which is the tallest mountain above sea level?",["K2","Everest","Kilimanjaro","Fuji"],1,"Mount Everest is the tallest."],
+["Geography","How many continents are there?",["5","6","8","7"],3,"Seven continents is the usual count."],
+["Geography","Which line divides Earth into northern and southern halves?",["Prime Meridian","Equator","Tropic","Date Line"],1,"The Equator is at 0° latitude."],
+["Geography","What is the capital of Australia?",["Sydney","Melbourne","Canberra","Perth"],2,"Canberra, not Sydney."],
+["Geography","True or false: The Nile flows through Egypt.",["True","False"],0,"The Nile runs through Egypt."],
+["Geography","True or false: Antarctica is the warmest continent.",["True","False"],1,"It is the coldest."],
+["Tech History","Who is often called the father of computer science?",["Alan Turing","Steve Jobs","Bill Gates","Elon Musk"],0,"Turing laid the theory of computation."],
+["Tech History","Who invented the World Wide Web?",["Larry Page","Tim Berners-Lee","Mark Zuckerberg","Linus Torvalds"],1,"Berners-Lee created the web in 1989."],
+["Tech History","Which company made the first iPhone?",["Samsung","Google","Apple","Nokia"],2,"Apple released it in 2007."],
+["Tech History","Who co-founded Microsoft with Paul Allen?",["Steve Jobs","Bill Gates","Jeff Bezos","Tim Cook"],1,"Gates and Allen founded Microsoft in 1975."],
+["Tech History","Which operating system did Linus Torvalds start?",["Windows","macOS","Linux","Android"],2,"He began Linux in 1991."],
+["Tech History","What was ENIAC?",["A phone","A video game","A search engine","An early electronic computer"],3,"ENIAC was one of the first electronic computers."],
+["Tech History","What did early computers use before transistors?",["Vacuum tubes","Touch screens","Fiber optics","Wi-Fi chips"],0,"Vacuum tubes switched signals."],
+["Tech History","What does www stand for?",["Wide Web Window","Web Wide World","World Wide Web","World Web Wire"],2,"It names the web."],
+["Tech History","True or false: Early computers filled entire rooms.",["True","False"],0,"Machines like ENIAC were room-sized."],
+["Tech History","True or false: The internet and the web are the same thing.",["True","False"],1,"The web is one service that runs on the internet."],
+["Programming","What is a loop used for?",["Repeating code","Storing files","Drawing icons","Making backups"],0,"Loops repeat instructions."],
+["Programming","What is debugging?",["Writing comments","Finding and fixing errors","Deleting code","Buying software"],1,"Debugging removes bugs."],
+["Programming","What is pseudocode?",["A secret code","A virus","Plain-language steps outlining a program","A font"],2,"It plans logic before coding."],
+["Programming","What is a string?",["A decimal number","A true/false value","A sequence of characters","A loop"],2,"Strings hold text."],
+["Programming","What does compiling code do?",["Deletes it","Prints it","Copies files","Translates it into a runnable form"],3,"Compilers translate code for the computer."],
+["Programming","True or false: Comments are ignored when a program runs.",["True","False"],0,"They are notes for humans."],
+["Computers","What does GPU stand for?",["General Power Unit","Graphics Processing Unit","Great Program Utility","Gigabyte Process Unit"],1,"GPUs handle graphics and parallel work."],
+["Computers","What is a motherboard?",["The main circuit board connecting parts","A power cable","A screen","A fan"],0,"Everything plugs into it."],
+["Computers","What does USB stand for?",["Ultra Speed Byte","Universal Storage Box","Universal Serial Bus","United System Board"],2,"USB is a standard connector."],
+["Computers","About how many bytes are in a kilobyte?",["10","100","1,000","1,000,000"],2,"Kilo means about a thousand."],
+["Computers","What is CPU speed measured in?",["kg","GHz","dpi","Volts"],1,"Gigahertz means billions of cycles per second."],
+["Computers","True or false: SSDs have moving parts like old hard drives.",["True","False"],1,"SSDs use flash memory."],
+["Web","What does a web browser do?",["Builds routers","Stores passwords only","Repairs PCs","Displays web pages"],3,"Browsers load and show pages."],
+["Web","What is a domain name?",["A website’s readable address","A type of cable","A password","A video format"],0,"For example example.com."],
+["Web","What does the <a> tag create in HTML?",["A table","A link","A picture","A heading"],1,"<a> makes hyperlinks."],
+["Web","What does CSS stand for?",["Computer Style Systems","Creative Screen Software","Cascading Style Sheets","Coded Site Syntax"],2,"CSS styles pages."],
+["Web","Which file extension is used for web pages?",[".mp4",".exe",".zip",".html"],3,".html files hold page structure."],
+["Web","True or false: HTTPS pages are encrypted.",["True","False"],0,"The S means secure."],
+["Security","What makes a good password?",["Your birthday","Long and unique","Your name","1234"],1,"Length and uniqueness resist guessing."],
+["Security","What is a VPN used for?",["Cooling PCs","Editing photos","Encrypting your connection","Making backups"],2,"A VPN protects traffic on shared networks."],
+["Security","What is ransomware?",["A fast browser","A backup tool","A firewall","Malware that locks files and demands payment"],3,"Never pay if you can restore from backups."],
+["Security","What is social engineering?",["Tricking people into giving access","Building bridges","Coding games","Network cabling"],0,"Attackers target people, not machines."],
+["Security","What is the safest choice for banking on public Wi-Fi?",["Share the password","Avoid it, or use a VPN","Turn off the screen","Reinstall the OS"],1,"Public networks can be watched."],
+["Security","True or false: Antivirus means you don’t need strong passwords.",["True","False"],1,"Antivirus does not protect weak passwords."],
+["Data","What does the SQL command SELECT do?",["Retrieves data","Deletes a table","Renames a file","Ends a query"],0,"SELECT reads rows."],
+["Data","What is a column in a table?",["One record","A field holding one kind of data","A backup","A chart"],1,"Columns are fields."],
+["Data","Which chart best shows change over time?",["Pie chart","Line chart","Map","Table"],1,"Lines show trends."],
+["Data","What is the mean of 10, 20 and 30?",["10","30","20","60"],2,"60 ÷ 3 = 20."],
+["Data","What is data cleaning?",["Wiping a screen","Deleting a database","Making charts","Fixing or removing wrong data"],3,"Clean data gives reliable results."],
+["Data","True or false: Data and information mean exactly the same thing.",["True","False"],1,"Information is data with meaning."],
+["History","Which ancient civilization built the pyramids of Giza?",["Romans","Egyptians","Greeks","Aztecs"],1,"Ancient Egyptians built them as royal tombs."],
+["History","In which year did World War II end?",["1918","1939","1945","1963"],2,"It ended in 1945."],
+["History","Who was the first President of the United States?",["Abraham Lincoln","George Washington","Thomas Jefferson","John Adams"],1,"Washington took office in 1789."],
+["History","The Great Wall is most associated with which country?",["Japan","India","China","Mongolia"],2,"It was built over centuries in China."],
+["History","Which empire was Julius Caesar part of?",["Roman","Ottoman","Persian","Mongol"],0,"He led in the Roman Republic."],
+["History","True or false: The printing press was invented before the telephone.",["True","False"],0,"Gutenberg’s press dates to the 1400s."],
+["History","Which event began in France in 1789?",["Industrial Revolution","French Revolution","Cold War","Renaissance"],1,"The French Revolution started in 1789."],
+["History","Who sailed to the Americas in 1492?",["Marco Polo","Vasco da Gama","Christopher Columbus","Magellan"],2,"Columbus reached the Caribbean."],
+["Animals","What is the largest animal on Earth?",["African elephant","Blue whale","Giraffe","Great white shark"],1,"Blue whales can pass 25 meters."],
+["Animals","How many legs does a spider have?",["6","8","10","12"],1,"Spiders are arachnids with eight legs."],
+["Animals","Which of these birds cannot fly?",["Eagle","Penguin","Sparrow","Owl"],1,"Penguins swim instead."],
+["Animals","What do bees collect from flowers to make honey?",["Pollen only","Nectar","Sap","Water"],1,"Bees turn nectar into honey."],
+["Animals","True or false: A group of lions is called a pride.",["True","False"],0,"Yes, a pride."],
+["Animals","Which mammal can truly fly?",["Flying squirrel","Bat","Sugar glider","Colugo"],1,"Bats are the only flying mammals."],
+["Animals","Which is the fastest land animal?",["Lion","Horse","Cheetah","Gazelle"],2,"Cheetahs sprint over 100 km/h."],
+["Animals","What is a baby kangaroo called?",["Cub","Joey","Pup","Kit"],1,"A joey grows in the pouch."],
+["Sports","How many players does one soccer team have on the field?",["9","10","11","12"],2,"Eleven, including the goalkeeper."],
+["Sports","Which sport uses a shuttlecock?",["Tennis","Badminton","Squash","Golf"],1,"Badminton."],
+["Sports","How often are the Summer Olympic Games held?",["Every 2 years","Every 3 years","Every 4 years","Every 5 years"],2,"Every four years."],
+["Sports","How many points is a standard free throw in basketball?",["1","2","3","4"],0,"One point each."],
+["Sports","Which country hosted the 2016 Summer Olympics?",["China","Brazil","UK","Japan"],1,"Rio de Janeiro, Brazil."],
+["Sports","True or false: A marathon is about 42 kilometers.",["True","False"],0,"It is 42.195 km."],
+["Sports","What color card sends a soccer player off the field?",["Yellow","Red","Green","Blue"],1,"Red means dismissal."],
+["Sports","Which sport is played at Wimbledon?",["Cricket","Golf","Tennis","Rugby"],2,"Tennis."],
+["Food","Which vitamin do oranges provide a lot of?",["Vitamin C","Vitamin D","Vitamin K","Vitamin B12"],0,"Citrus is rich in vitamin C."],
+["Food","What is the main ingredient of guacamole?",["Avocado","Tomato","Pea","Cucumber"],0,"Avocado."],
+["Food","Which country is sushi most associated with?",["Thailand","Japan","Korea","Vietnam"],1,"Sushi comes from Japan."],
+["Food","True or false: Tomatoes are botanically a fruit.",["True","False"],0,"They develop from a flower’s ovary."],
+["Food","Which nutrient helps build and repair muscles?",["Protein","Sugar","Salt","Fiber"],0,"Protein."],
+["Food","What makes bread dough rise?",["Yeast","Salt","Oil","Pepper"],0,"Yeast makes gas bubbles."],
+["Food","Which drink is made by steeping dried leaves?",["Tea","Juice","Milk","Soda"],0,"Tea."],
+["Food","How many teaspoons are in a tablespoon?",["2","3","4","5"],1,"Three."],
+["Music & Art","Who painted the Mona Lisa?",["Van Gogh","Leonardo da Vinci","Picasso","Monet"],1,"Leonardo painted it in the early 1500s."],
+["Music & Art","How many strings does a standard guitar have?",["4","5","6","8"],2,"Six."],
+["Music & Art","Which color do you get by mixing blue and yellow?",["Green","Purple","Orange","Brown"],0,"Green."],
+["Music & Art","Which instrument has black and white keys?",["Violin","Piano","Flute","Drum"],1,"The piano."],
+["Music & Art","True or false: Beethoven kept composing after losing his hearing.",["True","False"],0,"He wrote his Ninth Symphony while deaf."],
+["Music & Art","What are the three traditional primary colors of paint?",["Red, yellow, blue","Red, green, blue","Black, white, gray","Pink, teal, gold"],0,"Red, yellow and blue."],
+["Music & Art","Which painter made The Starry Night?",["Dalí","Van Gogh","Rembrandt","Matisse"],1,"Van Gogh, in 1889."],
+["Music & Art","How many beats are in one bar of 4/4 time?",["2","3","4","6"],2,"Four."],
+["Language","What is “hello” in Spanish?",["Hola","Bonjour","Ciao","Hallo"],0,"Hola."],
+["Language","Which language has the most native speakers?",["English","Mandarin Chinese","Spanish","Hindi"],1,"Mandarin Chinese."],
+["Language","A word with the opposite meaning is called a…",["Synonym","Antonym","Homonym","Acronym"],1,"Antonym."],
+["Language","Which of these words is a noun?",["Quickly","Happiness","Run","Blue"],1,"A noun names a thing or idea."],
+["Language","True or false: “their” and “there” mean the same thing.",["True","False"],1,"They are different words."],
+["Language","How many letters are in the English alphabet?",["24","25","26","27"],2,"Twenty-six."],
+["Language","What does “merci” mean in French?",["Please","Thank you","Sorry","Goodbye"],1,"Thank you."],
+["Language","Which punctuation mark ends a question?",["Period","Comma","Question mark","Colon"],2,"The question mark."],
+];
+var TOPICS=["Programming","Computers","Web","Security","Data","Networks","Logic","AI","Python","Science","Space","Math","Geography","Tech History","History","Animals","Sports","Food","Music & Art","Language"];
+var app=document.getElementById("app");
+var S={hist:[],mist:[],custom:[],stats:{},best:null,xp:0,lastDay:"",dstreak:0,perf:0,bs:0,star:[],sr:{},sprint:0};
+try{var raw=localStorage.getItem("qq2");if(raw){var p=JSON.parse(raw);for(var k in p)S[k]=p[k]}}catch(e){}
+function save(){try{localStorage.setItem("qq2",JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function all(){var a=B.map(function(q,n){return{id:"b"+n,t:q[0],q:q[1],o:q[2],a:q[3],w:q[4]}});S.custom.forEach(function(c){a.push(c)});return a}
+function topics(){var t=TOPICS.slice();S.custom.forEach(function(c){if(t.indexOf(c.t)<0)t.push(c.t)});return t}
+var sel={},cnt=10,exam=false,timed=false,shuffle=true;
+function isSel(t){return sel[t]!==false}
+function shuf(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
+function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
+var mus=null;
+function music(on){
+ if(!on){if(mus){var m=mus;mus=null;clearInterval(m.iv);try{m.g.gain.linearRampToValueAtTime(0,m.c.currentTime+.4)}catch(e){}setTimeout(function(){try{m.c.close()}catch(e){}},500)}return}
+ if(mus)return;
+ try{var c=new(window.AudioContext||window.webkitAudioContext)(),g=c.createGain();g.gain.value=.05;g.connect(c.destination);
+  var sc=[261.63,293.66,329.63,392,440,523.25,587.33],ch=[[0,2,4],[3,5,0],[4,6,2],[0,2,4]],k=0;
+  function note(f,t,d,ty,v){var o=c.createOscillator(),e=c.createGain();o.type=ty;o.frequency.value=f;e.gain.setValueAtTime(0.0001,t);e.gain.linearRampToValueAtTime(v,t+.05);e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e);e.connect(g);o.start(t);o.stop(t+d+.05)}
+  function bar(){var t=c.currentTime+.05,cd=ch[k++%4];cd.forEach(function(n){note(sc[n]/2,t,3.8,"sine",.5)});for(var i=0;i<8;i++)note(sc[cd[i%3]]*(i%4===3?2:1),t+i*.5,.9,"triangle",.3)}
+  mus={c:c,g:g,iv:setInterval(bar,4000)};bar();
+ }catch(e){mus=null}
+}
+function jingle(good){if(S.mute)return;try{var c=beep.c||(beep.c=new(window.AudioContext||window.webkitAudioContext)());(good?[523,659,784,1047]:[392,330,262]).forEach(function(f,i){var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.14;o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.26)})}catch(e){}}
+function beep(ok){if(S.mute)return;try{var c=beep.c||(beep.c=new(window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.frequency.value=ok?660:220;g.gain.value=.06;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.12)}catch(e){}}
+function study(){var l=shuf(pool()),n=0;if(!l.length)return;function show(rv){var q=l[n];app.innerHTML='<div class="meta"><span>Card '+(n+1)+' of '+l.length+'</span><span>'+esc(q.t)+'</span></div><h2>'+esc(q.q)+'</h2>'+(rv?'<div class="why"><b>'+esc(q.o[q.a])+'</b><br>'+esc(q.w||"")+'</div>':'<button class="primary" id="sa">Show answer</button>')+'<button class="'+(rv?'primary':'ghost')+'" id="sn">Next card</button><button class="ghost" id="sx">Back</button>';var a=document.getElementById("sa");if(a)a.onclick=function(){show(true)};document.getElementById("sn").onclick=function(){n=(n+1)%l.length;show(false)};document.getElementById("sx").onclick=home}show(false)}
+function dueList(){var t=Date.now();return all().filter(function(q){return S.sr&&S.sr[q.id]&&S.sr[q.id].d<=t})}
+function sprint(){var l=shuf(pool()),n=0,c=0,t=60,iv;if(!l.length)return;
+ function end(){clearInterval(iv);var nb=c>(S.sprint||0);if(nb)S.sprint=c;S.xp+=c*5;save();app.innerHTML='<h1>Sprint over</h1><div class="stat"><div><b>'+c+'</b><span class="small">Correct</span></div><div><b>'+n+'</b><span class="small">Answered</span></div><div><b>'+(S.sprint||0)+'</b><span class="small">Best</span></div></div><p style="text-align:center">'+(nb?'New best! ':'')+'+'+c*5+' XP</p><button class="primary" id="sa">Play again</button><button class="ghost" id="sb">Back to start</button>';document.getElementById("sa").onclick=sprint;document.getElementById("sb").onclick=home}
+ function show(){var q=l[n%l.length];app.innerHTML='<div class="bar t"><i id="tb" style="width:'+t/60*100+'%"></i></div><div class="meta"><span>Sprint · '+c+' correct</span><span id="tl">'+Math.ceil(t)+'s</span></div><h2>'+esc(q.q)+'</h2><div id="o"></div><button class="ghost" id="qt">Quit</button>';var o=document.getElementById("o");q.o.forEach(function(x,k){var b=document.createElement("button");b.className="opt";b.textContent=x;b.onclick=function(){if(k===q.a){c++;beep(1);buzz(15)}else{beep(0);buzz([30,30,30])}n++;show()};o.appendChild(b)});document.getElementById("qt").onclick=function(){clearInterval(iv);home()}}
+ show();iv=setInterval(function(){t-=.2;var e=document.getElementById("tb");if(e)e.style.width=Math.max(t,0)/60*100+"%";var x=document.getElementById("tl");if(x)x.textContent=Math.ceil(Math.max(t,0))+"s";if(t<=0)end()},200)}
+var draft=[];
+function loadS(u){return new Promise(function(r,j){var s=document.createElement("script");s.src=u;s.onload=r;s.onerror=j;document.head.appendChild(s)})}
+async function readFile(f){var n=f.name.toLowerCase();
+ if(/\.(txt|md|csv)$/.test(n))return f.text();
+ if(/\.docx$/.test(n)){if(!window.mammoth)await loadS("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js");return (await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+ if(/\.pdf$/.test(n)){if(!window.pdfjsLib)await loadS("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";var d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,t="";for(var p=1;p<=d.numPages&&t.length<40000;p++){var c=await(await d.getPage(p)).getTextContent();t+=c.items.map(function(x){return x.str}).join(" ")+"\n"}return t}
+ throw new Error("type")}
+function maker(){
+ rbk=maker;app.innerHTML='<h1>Questions from a file</h1><p>Choose a module file (.txt, .md, .docx or .pdf) or paste its text. Claude writes questions from it. Skim them before you save.</p><input id="mn" placeholder="Module name (for example, Module 3: Networks)" maxlength="40"><input id="mf" type="file" accept=".txt,.md,.csv,.docx,.pdf"><textarea id="mt" rows="6" placeholder="Or paste the module text here" style="width:100%;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:11px;margin-bottom:8px"></textarea><select id="mc" aria-label="How many questions"><option value="5">5 questions</option><option value="10" selected>10 questions</option><option value="15">15 questions</option></select><p id="ms" class="small"></p><button class="primary" id="mq">Quick generate (offline, multiple choice)</button><button class="ghost" id="mg">Generate with Claude (better questions)</button><button class="ghost" id="mx">Back</button>';
+ var ms=document.getElementById("ms"),mt=document.getElementById("mt");
+ document.getElementById("mx").onclick=home;
+ document.getElementById("mq").onclick=function(){var t=mt.value.trim(),nm=document.getElementById("mn").value.trim()||"My module";if(t.length<300){ms.textContent="Add a longer text (at least a few paragraphs).";return}draft=basic(t,+document.getElementById("mc").value);if(draft.length<3){ms.textContent="Not enough usable sentences. Try a longer text.";return}review(nm)};
+ document.getElementById("mf").onchange=async function(){var f=this.files[0];if(!f)return;ms.textContent="Reading file…";try{mt.value=await readFile(f);ms.textContent="Read "+mt.value.length+" characters."}catch(e){ms.textContent="Could not read that file. Paste the text into the box instead."}};
+ document.getElementById("mg").onclick=async function(){
+  var btn=this,txt=mt.value.trim(),cnt2=document.getElementById("mc").value,name=document.getElementById("mn").value.trim()||"My module";
+  if(txt.length<200){ms.textContent="Add a longer text (at least a few paragraphs).";return}
+  var sm=window.claude?await claude.use("sample"):null;
+  if(!sm){ms.textContent="Claude question writing only works when this app is opened inside Claude. Use Quick generate instead.";return}
+  btn.disabled=true;ms.textContent="Writing questions… this can take up to a minute.";
+  try{
+   var r=await sm("You write multiple-choice quiz questions for students. Use ONLY the module text below. Write "+cnt2+" questions that test understanding of key ideas. Return ONLY a JSON array with no markdown fences. Each item must look like {\"q\":\"question\",\"o\":[\"choice\",\"choice\",\"choice\",\"choice\"],\"a\":0,\"w\":\"one-sentence explanation\"} where a is the index (0 to 3) of the correct choice. Vary which position is correct. Module text:\n\n"+txt.slice(0,24000));
+   var s=r.text,i0=s.indexOf("["),i1=s.lastIndexOf("]"),arr=JSON.parse(s.slice(i0,i1+1));
+   draft=arr.filter(function(d){return d&&typeof d.q==="string"&&Array.isArray(d.o)&&d.o.length===4&&d.o.every(function(x){return typeof x==="string"})&&Number.isInteger(d.a)&&d.a>=0&&d.a<4}).map(function(d){return{q:d.q,o:d.o,a:d.a,w:typeof d.w==="string"?d.w:""}});
+   if(!draft.length)throw new Error("empty");
+   review(name);
+  }catch(e){btn.disabled=false;ms.textContent=e&&e.code==="not_granted"?"Permission was not given, so no questions were written.":e&&e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":"Something went wrong. Try again, or use a shorter text."}
+ };
+}
+var STOP="about above after again against also because been before being below between both cannot could does doing during each from further have having here itself just more most other over same should since some such than that their theirs them then there these they this those through under until very were what when where which while will with would your into only many much like make made used uses using can may must shall".split(" ");
+function basic(txt,count){
+ var ss=(txt.replace(/\s+/g," ").match(/[^.!?]+[.!?]/g)||[]).map(function(s){return s.trim()}).filter(function(s){var w=s.split(" ").length;return w>=8&&w<=30});
+ var out=[],used={},df=[],seen={};
+ var re=/^((?:[A-Z][\w-]*|[Tt]he|[Aa]n?)(?: [\w-]+){0,3}?) (is called|is known as|is used to|are used to|refers to|means|describes|allows|helps|is|are) (.{18,}?)[.!?]$/;
+ ss.forEach(function(s){var m=re.exec(s);if(!m||/^(This|That|These|Those|It|They|There|He|She|We|You|Here|Which|What|When|Where)\b/.test(m[1]))return;var p=m[3].trim(),k=p.search(/[,;:]/);if(k>=25)p=p.slice(0,k);if(p.length<14||p.length>100||seen[p.toLowerCase()])return;seen[p.toLowerCase()]=1;df.push({s:s,sub:m[1],v:m[2],p:p})});
+ if(df.length>=4)shuf(df).forEach(function(d){
+  if(out.length>=count)return;
+  var ds=shuf(df.filter(function(x){return x!==d&&x.sub.toLowerCase()!==d.sub.toLowerCase()&&x.p.slice(0,12).toLowerCase()!==d.p.slice(0,12).toLowerCase()}));
+  ds.sort(function(a,b){return Math.abs(a.p.length-d.p.length)-Math.abs(b.p.length-d.p.length)});
+  ds=shuf(ds.slice(0,6)).slice(0,3);if(ds.length<3)return;
+  var o=shuf([d.p].concat(ds.map(function(x){return x.p})));
+  used[d.s]=1;out.push({q:"Complete the statement: \u201c"+d.sub+" "+d.v+" \u2026\u201d",o:o,a:o.indexOf(d.p),w:"From the module: "+d.s});
+ });
+ if(out.length<count){
+  var f={};(txt.toLowerCase().match(/[a-z][a-z-]{4,}/g)||[]).forEach(function(w){if(STOP.indexOf(w)<0)f[w]=(f[w]||0)+1});
+  var ks=Object.keys(f),terms=ks.filter(function(w){return f[w]>=2});if(terms.length<8)terms=ks;
+  terms=terms.sort(function(a,b){return f[b]-f[a]||b.length-a.length}).slice(0,60);
+  var items=[];
+  ss.forEach(function(s){if(used[s])return;var ws=(s.match(/[A-Za-z][A-Za-z-]{4,}/g)||[]).filter(function(w){return s.indexOf(w)>3&&terms.indexOf(w.toLowerCase())>=0});if(!ws.length)return;ws.sort(function(a,b){return f[b.toLowerCase()]-f[a.toLowerCase()]||b.length-a.length});items.push([s,ws[0]])});
+  var need=count-out.length,step=items.length/Math.max(need,1);
+  for(var n=0;out.length<count&&n*step<items.length;n++){
+   var it=items[Math.floor(n*step)],s=it[0],ans=it[1],low=ans.toLowerCase(),cap=ans[0]!==low[0];
+   var cl=terms.filter(function(w){return w!==low&&w.slice(0,4)!==low.slice(0,4)&&s.toLowerCase().indexOf(w)<0&&Math.abs(w.length-low.length)<=4});
+   var ds=shuf(cl).slice(0,3);if(ds.length<3)ds=shuf(terms.filter(function(w){return w!==low&&w.slice(0,4)!==low.slice(0,4)&&s.toLowerCase().indexOf(w)<0})).slice(0,3);
+   if(ds.length<3)continue;
+   var o=shuf([low].concat(ds)).map(function(w){return cap?w[0].toUpperCase()+w.slice(1):w}),at=cap?low[0].toUpperCase()+low.slice(1):low,qt=s.replace(new RegExp("\\b"+ans+"\\b","gi"),"_____");
+   if(qt.indexOf("_____")<0||o.indexOf(at)<0)continue;
+   out.push({q:"Fill in the blank: "+qt,o:o,a:o.indexOf(at),w:"From the module: "+s});
+  }
+ }
+ return out.filter(function(d){var u={};d.o.forEach(function(x){u[x.toLowerCase()]=1});return d.o.length===4&&Object.keys(u).length===4&&d.a>=0&&d.a<4}).slice(0,count)}
+function review(name){
+ var h='<h1>Review questions</h1><p>Untick any you do not want. Each question shows its four choices, and the correct one is marked with a tick.</p>';
+ draft.forEach(function(d,n){h+='<label class="rev" style="display:block"><input type="checkbox" data-n="'+n+'" checked style="width:auto;margin-right:8px"><b style="display:inline">'+esc(d.q)+'</b>'+d.o.map(function(t,k){return '<span class="small" style="display:block;padding:3px 0 0 26px;'+(k===d.a?'color:var(--ok);font-weight:700':'')+'">'+"ABCD".charAt(k)+'. '+esc(t)+(k===d.a?' ✓':'')+'</span>'}).join('')+'</label>'});
+ h+='<button class="primary" id="sv">Save selected as “'+esc(name)+'”</button><button class="ghost" id="rb">Back</button>';
+ app.innerHTML=h;
+ document.getElementById("rb").onclick=rbk||maker;
+ document.getElementById("sv").onclick=function(){var k=0;document.querySelectorAll("input[type=checkbox]").forEach(function(c){if(c.checked){var d=draft[+c.dataset.n];S.custom.push({id:"c"+Date.now()+"_"+(k++),t:name,q:d.q,o:d.o,a:d.a,w:d.w})}});save();home()};
+}
+function lvl(){return Math.floor(S.xp/200)+1}
+function dayN(){var d=new Date().toDateString();if(!S.today||S.today.d!==d)S.today={d:d,n:0};return S.today}
+function wk(o){var a=0,c=0;for(var i=o;i<o+7;i++){var e=(S.log||{})[new Date(Date.now()-i*864e5).toISOString().slice(0,10)];if(e){a+=e[0];c+=e[1]}}return[a,c]}
+var ACC=[["Neon",1,"",""],["Forest",2,"#1f6f4a","#6fd3a0"],["Sunset",4,"#b8481f","#ffa77a"],["Grape",6,"#6b3fa0","#c4a3ff"]];
+function applyAcc(){var r=document.documentElement,t=r.getAttribute("data-theme"),dk=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,a=ACC[S.acc||0];if(!a[2]||lvl()<a[1])r.style.removeProperty("--accent");else r.style.setProperty("--accent",dk?a[3]:a[2])}
+function confetti(){var cs=["#f59e0b","#10b981","#3b82f6","#ef4444","#a855f7"];for(var i=0;i<50;i++)(function(i){var d=document.createElement("i");d.style.cssText="position:fixed;top:-14px;left:"+Math.random()*100+"vw;width:8px;height:12px;background:"+cs[i%5]+";z-index:99;pointer-events:none";document.body.appendChild(d);d.animate([{transform:"translateY(0) rotate(0deg)"},{transform:"translateY(105vh) rotate("+(360+Math.random()*360)+"deg)"}],{duration:1800+Math.random()*1500,easing:"ease-in"}).onfinish=function(){d.remove()}})(i)}
+function csvRows(t){var Q=String.fromCharCode(34),r=[],row=[],f="",q=false;for(var i=0;i<t.length;i++){var c=t[i],k=t.charCodeAt(i);if(q){if(c===Q){if(t[i+1]===Q){f+=Q;i++}else q=false}else f+=c}else if(c===Q)q=true;else if(c===","){row.push(f);f=""}else if(k===10||k===13){if(k===13&&t.charCodeAt(i+1)===10)i++;row.push(f);r.push(row);row=[];f=""}else f+=c}row.push(f);r.push(row);return r}
+function importCSV(t){var n=0;csvRows(t).forEach(function(r){if(r.length<7)return;var v=r[6].trim(),a=/^[A-Da-d]$/.test(v)?v.toUpperCase().charCodeAt(0)-65:(+v-1);if(!r[0].trim()||!r[1].trim()||r.slice(2,6).some(function(x){return!x.trim()})||!(a>=0&&a<4))return;S.custom.push({id:"c"+Date.now()+"_i"+(n++),t:r[0].trim(),q:r[1].trim(),o:r.slice(2,6).map(function(x){return x.trim()}),a:a,w:(r[7]||"").trim()})});save();return n}
+function shareText(t,btn,done){if(navigator.share){navigator.share({text:t}).catch(function(){})}else{try{navigator.clipboard.writeText(t);btn.textContent=done}catch(e){btn.textContent="Copy not available"}}}
+function sheet(){var ids=S.star.concat(S.mist.filter(function(x){return S.star.indexOf(x)<0})),l=all().filter(function(q){return ids.indexOf(q.id)>=0}),tx=l.map(function(q,n){return(n+1)+". ["+q.t+"] "+q.q+"\n   Answer: "+q.o[q.a]+(q.w?"\n   "+q.w:"")}).join("\n\n");app.innerHTML='<h1>Study sheet</h1>'+(l.length?'<p>Your starred and missed questions, with answers.</p>'+l.map(function(q){return'<div class="rev"><b>'+esc(q.q)+'</b>Answer: '+esc(q.o[q.a])+'<br><span class="small">'+esc(q.w||"")+'</span></div>'}).join("")+'<button class="primary" id="cp">Share or copy sheet</button>':'<p>Star questions or miss a few in a quiz, and they will appear here.</p>')+'<button class="ghost" id="sbk">Back</button>';document.getElementById("sbk").onclick=home;var cp=document.getElementById("cp");if(cp)cp.onclick=function(){shareText(tx,cp,"Copied to clipboard")}}
+function chip(label,on,fn,box){var c=document.createElement("button");c.className="chip";c.textContent=label;c.setAttribute("aria-pressed",on);c.onclick=fn;box.appendChild(c)}
+function pool(){return all().filter(function(q){return isSel(q.t)})}
+var AV=["🦊","🐼","🐯","🦄","🐙","🚀","🎮","🌟"],TITLES=["Newbie","Learner","Explorer","Scholar","Brainiac","Wizard","Legend"],QUOTES=["Small steps every day beat big steps once a week.","Mistakes are proof you are trying. Review them and level up.","Five minutes today keeps the streak alive.","Your brain grows every time a question feels hard.","Don’t stop at good. Chase a perfect score!","Consistency is your superpower.","Every question answered is XP earned."];
+function ttl(){return TITLES[Math.min(Math.floor((lvl()-1)/2),6)]}
+function toast(m){var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},2700)}
+function report(){var ks=Object.keys(S.stats),tot=0,ok=0,r=[];ks.forEach(function(t){var x=S.stats[t];tot+=x[1];ok+=x[0];r.push([t,x[0]/x[1]])});
+ if(!tot)return'<p>Finish a quiz to see your performance report.</p>';
+ r.sort(function(a,b){return b[1]-a[1]});var avg=S.hist.length?Math.round(S.hist.reduce(function(a,b){return a+b},0)/S.hist.length):0,days=[],mx=1;
+ for(var k=6;k>=0;k--){var dt=new Date(Date.now()-k*864e5),e=(S.log||{})[dt.toISOString().slice(0,10)],v=e?e[0]:0;days.push(["S","M","T","W","T","F","S"][dt.getDay()]);days.push(v);mx=Math.max(mx,v)}
+ var bars="";for(var n=0;n<7;n++){var hh=Math.round(days[n*2+1]/mx*60);bars+='<rect x="'+(n*42+8)+'" y="'+(70-hh)+'" width="26" height="'+hh+'" rx="6" fill="var(--accent)" style="transform-box:fill-box;transform-origin:50% 100%;animation:up .6s '+(n*.06)+'s ease backwards"/><text x="'+(n*42+21)+'" y="87" text-anchor="middle" font-size="11" fill="var(--mute)">'+days[n*2]+'</text>'}
+ var lo=r[r.length-1];
+ return'<h3>Performance report</h3><div class="stat"><div><b>'+tot+'</b><span class="small">Answered</span></div><div><b>'+Math.round(ok/tot*100)+'%</b><span class="small">Accuracy</span></div><div><b>'+avg+'%</b><span class="small">Avg score</span></div></div><div class="rev">💪 Strongest: <b style="display:inline">'+esc(r[0][0])+'</b> ('+Math.round(r[0][1]*100)+'%)'+(r.length>1?'<br>🎯 Needs work: <b style="display:inline">'+esc(lo[0])+'</b> ('+Math.round(lo[1]*100)+'%)':'')+'</div><h3>Last 7 days</h3><svg viewBox="0 0 300 92" width="100%" role="img" aria-label="Questions answered per day">'+bars+'</svg>'}
+function smart(){var ks=Object.keys(S.stats).map(function(t){return[t,S.stats[t][0]/S.stats[t][1]]}).sort(function(a,b){return a[1]-b[1]}).slice(0,2).map(function(x){return x[0]}),dd=dueList().map(function(q){return q.id}),l=all().filter(function(q){return ks.indexOf(q.t)>=0||S.mist.indexOf(q.id)>=0||dd.indexOf(q.id)>=0});if(l.length<3)l=pool();start(shuf(l).slice(0,10),true)}
+var BANK=B.length;
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rid(){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r="";for(var k=0;k<5;k++)r+=c.charAt(Math.floor(Math.random()*c.length));return r}
+function chalQs(seed,n){var rnd=mul(parseInt(seed,36)||1),ix=[];for(var k=0;k<BANK;k++)ix.push(k);for(var k2=ix.length-1;k2>0;k2--){var j=Math.floor(rnd()*(k2+1)),t=ix[k2];ix[k2]=ix[j];ix[j]=t}return ix.slice(0,n)}
+function runChal(seed,n,from){var l=chalQs(seed,n).map(function(k){return all().filter(function(q){return q.id==="b"+k})[0]}).filter(Boolean);if(l.length<3)return false;var sv=shuffle;shuffle=false;chalNext={seed:seed,n:n,from:from};start(l,true);shuffle=sv;return true}
+function challenge(fresh){tab=1;var n=(cnt&&cnt<=20)?cnt:10;if(fresh||!S.mych||S.mych.n!==n)S.mych={seed:rid(),n:n};save();var seed=S.mych.seed,code="QQ2-"+seed+"-"+n+"-"+S.pid;
+ app.innerHTML='<h1>⚔️ Challenge a friend</h1><p>Each challenge has its own unique code. Send it to a friend. They paste it and play the same '+n+' questions.</p><div class="rev"><b style="word-break:break-all">'+code+'</b><span class="small">Your player code: '+S.pid+'</span></div><button class="primary" id="c1">Share code</button><button class="ghost" id="c2">Play it myself first</button><button class="ghost" id="c3">New unique code</button><h3>Have a code?</h3><input id="cin" placeholder="Paste a code, like QQ2-K3F9A-10-7XQ2M" autocapitalize="characters"><p id="cer" class="small" style="color:var(--bad)"></p><button class="ghost" id="cgo">Start friend’s challenge</button><h3>Compare results</h3><input id="rin" placeholder="Paste your friend’s result code (RS-…)" autocapitalize="characters"><p id="rer" class="small"></p><button class="ghost" id="rgo">Compare scores</button><button class="ghost" id="cbk">Back</button>';
+ var $=function(x){return document.getElementById(x)};$("cbk").onclick=home;$("c3").onclick=function(){challenge(true)};
+ $("c1").onclick=function(){shareText("Beat me on Quick Quiz! Challenge code: "+code,$("c1"),"Copied to clipboard")};
+ $("c2").onclick=function(){runChal(seed,n,S.pid)};
+ $("cgo").onclick=function(){var v=$("cin").value.trim().toUpperCase(),m=/^QQ2-([A-Z0-9]{5})-(\d{1,2})-([A-Z0-9]{5})$/.exec(v),er=$("cer");
+  if(m){if(!runChal(m[1],+m[2],m[3]))er.textContent="That code does not match this version of the app. Ask your friend to reopen the app.";return}
+  var o=/^QQ-([0-9.]+)$/.exec(v);if(o){var l=o[1].split(".").map(function(x){return"b"+x}).map(function(id){return all().filter(function(q){return q.id===id})[0]}).filter(Boolean);if(l.length>=3){var sv=shuffle;shuffle=false;start(l,true);shuffle=sv;return}}
+  er.textContent="That code does not look right."};
+ $("rgo").onclick=function(){var m=/^RS-([A-Z0-9]{5})-(\d{1,2})-(\d{1,2})-([A-Z0-9]{5})-([A-Z0-9]{0,8})$/.exec($("rin").value.trim().toUpperCase()),r=$("rer");if(!m){r.textContent="That result code does not look right.";return}
+  var who=m[5]||m[4],mine=(S.chs||{})[m[1]];r.textContent=mine==null?who+" scored "+m[2]+" of "+m[3]+". Play that challenge yourself to compare.":who+" scored "+m[2]+"/"+m[3]+" and you scored "+mine+"/"+m[3]+". "+(mine>+m[2]?"You win! 🎉":mine<+m[2]?who+" wins this round.":"It is a tie!")}}
+async function aiGet(){try{return window.claude?await claude.use("sample"):null}catch(e){return null}}
+function aiErr(e){return e&&e.code==="not_granted"?"Permission was not given.":e&&e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":"Something went wrong. Try again."}
+function aiChat(){tab=2;app.innerHTML='<h1>💬 AI tutor</h1><p>Ask anything you are studying. Claude answers, so double-check important facts.</p><div id="cl"></div><input id="cq" placeholder="Ask a question…" maxlength="300"><button class="primary" id="cs">Ask</button><button class="ghost" id="cb">Back</button>';
+ var cl=document.getElementById("cl"),cq=document.getElementById("cq"),cs=document.getElementById("cs"),log=[];document.getElementById("cb").onclick=home;
+ function add(t,me){var d=document.createElement("div");d.className="msg"+(me?" me":"");d.textContent=t;cl.appendChild(d);return d}
+ cs.onclick=async function(){var q=cq.value.trim();if(!q)return;var sm=await aiGet();add(q,1);cq.value="";if(!sm){add("AI works only when this app is opened inside Claude.");return}
+  cs.disabled=true;var d=add("Thinking…");try{var r=await sm("You are a friendly tutor inside a student quiz app. Answer in simple language, under 120 words, plain text.\n\nConversation so far:\n"+log.slice(-6).join("\n")+"\nStudent: "+q);d.textContent=r.text;log.push("Student: "+q,"Tutor: "+r.text)}catch(e){d.textContent=aiErr(e)}cs.disabled=false}}
+function aiFix(){tab=2;var l=all().filter(function(q){return S.mist.indexOf(q.id)>=0}).slice(0,5);app.innerHTML='<h1>🧠 Explain my mistakes</h1><p>'+(l.length?'Claude explains your latest missed questions and gives a memory trick for each.':'No missed questions right now. Play a quiz first.')+'</p><div class="msg" id="ao" hidden></div>'+(l.length?'<button class="primary" id="ag">Explain them</button>':'')+'<button class="ghost" id="ab">Back</button>';
+ document.getElementById("ab").onclick=home;var g=document.getElementById("ag");
+ if(g)g.onclick=async function(){var o=document.getElementById("ao"),sm=await aiGet();o.hidden=false;if(!sm){o.textContent="AI works only when this app is opened inside Claude.";return}g.disabled=true;o.textContent="Thinking…";
+  try{var r=await sm("A student missed these quiz questions. For each one, in two short sentences explain why the correct answer is right, then give a short memory trick. Plain text, no markdown.\n\n"+l.map(function(q,n){return(n+1)+". "+q.q+" Correct: "+q.o[q.a]}).join("\n"));o.textContent=r.text}catch(e){o.textContent=aiErr(e)}g.disabled=false}}
+function aiQuiz(){rbk=aiQuiz;tab=2;app.innerHTML='<h1>✨ AI quiz maker</h1><p>Type any topic. Claude writes questions you can review and save.</p><input id="at" placeholder="Topic (for example, Volcanoes)" maxlength="40"><select id="an" aria-label="How many questions"><option>5</option><option selected>8</option><option>10</option></select><p id="as" class="small"></p><button class="primary" id="ag">Generate questions</button><button class="ghost" id="ab">Back</button>';
+ document.getElementById("ab").onclick=home;
+ document.getElementById("ag").onclick=async function(){var t=document.getElementById("at").value.trim(),n=document.getElementById("an").value,st=document.getElementById("as"),b=this;if(t.length<2){st.textContent="Enter a topic first.";return}var sm=await aiGet();if(!sm){st.textContent="AI works only when this app is opened inside Claude.";return}
+  b.disabled=true;st.textContent="Writing questions…";
+  try{var r=await sm("Write "+n+" accurate multiple-choice quiz questions about \""+t.replace(/"/g,"'")+"\" for students. Return ONLY a JSON array with no markdown. Each item: {\"q\":\"question\",\"o\":[\"a\",\"b\",\"c\",\"d\"],\"a\":0,\"w\":\"one-sentence explanation\"} where a is the index 0 to 3 of the correct choice. Vary the correct position."),x=r.text,arr=JSON.parse(x.slice(x.indexOf("["),x.lastIndexOf("]")+1));
+   draft=arr.filter(function(d){return d&&typeof d.q==="string"&&Array.isArray(d.o)&&d.o.length===4&&d.o.every(function(y){return typeof y==="string"})&&Number.isInteger(d.a)&&d.a>=0&&d.a<4}).map(function(d){return{q:d.q,o:d.o,a:d.a,w:typeof d.w==="string"?d.w:""}});if(!draft.length)throw 0;review(t.slice(0,24))}catch(e){b.disabled=false;st.textContent=aiErr(e)}}}
+function login(){if(document.getElementById("lg"))return;var a=AV[0],m=document.createElement("div");m.className="mod";m.id="lg";
+ m.innerHTML='<div class="mc" role="dialog" aria-modal="true" aria-label="Log in"><h2 style="margin-top:0">👋 Log in to start</h2><p>Create your player profile to save your level, streak and scores. It stays on this device, with no password.</p><input id="ln" placeholder="Your name" maxlength="16" autocomplete="off"><div class="avs" id="la"></div><p id="le" class="small" style="color:var(--bad);margin:8px 0 0"></p><button class="primary" id="lb" style="margin-top:10px">Log in</button></div>';
+ document.body.appendChild(m);var bx=document.getElementById("la");
+ AV.forEach(function(x,k){var b=document.createElement("button");b.textContent=x;b.setAttribute("aria-label","Avatar "+x);b.className=k?"":"on";b.onclick=function(){a=x;[].forEach.call(bx.children,function(c){c.classList.toggle("on",c===b)})};bx.appendChild(b)});
+ document.getElementById("lb").onclick=function(){var n=document.getElementById("ln").value.trim();if(!n){document.getElementById("le").textContent="Enter a name to log in.";return}S.prof={n:n,a:a};if(!S.pid)S.pid=rid();save();m.remove();home();confetti();toast("Welcome, "+n+"! 🎉")}}
+function home(){
+ if(!S.pid)S.pid=rid();applyAcc();var pl=pool(),n=cnt===0?pl.length:Math.min(cnt,pl.length),lv=Math.floor(S.xp/200)+1,into=S.xp%200,re=!!document.getElementById("p1"),na=re?' style="animation:none"':'';var TN=["🎮|Play","⚔️|Arena","🤖|AI","📊|Stats","👤|Me"],tabs='<div class="tabs" role="tablist"'+na+'>'+TN.map(function(t,k){return'<button class="tb'+(tab===k?' on':'')+'" id="t'+k+'" role="tab"><span>'+t.split("|")[0]+'</span>'+t.split("|")[1]+'</button>'}).join('')+'<i style="transform:translateX('+tab*100+'%)"></i></div>',pf=S.prof||{n:"Player",a:"🦊"},hero='<div class="hero"><div class="row" style="justify-content:flex-start"><div class="av">'+pf.a+'</div><div><b style="font-size:1.25rem">Hi, '+esc(pf.n)+'!</b><br><span>'+ttl()+' · Level '+lv+'</span></div></div><div class="xb"><i style="width:'+(into/2)+'%"></i></div><span style="font-size:.85rem">'+(200-into)+' XP to level '+(lv+1)+'</span></div><div class="quote">'+QUOTES[Math.floor(Date.now()/864e5)%QUOTES.length]+'</div>'+(S.chest!==new Date().toDateString()?'<button class="primary" id="cz" style="margin-bottom:12px">🎁 Claim today’s reward</button>':'');
+ var h='<div class="row"'+na+'><h1>Quick Quiz</h1><button class="tt" id="th" aria-label="Switch light or dark theme">◐</button></div>'+
+ tabs+'<div class="pg" id="p1"'+na+(tab!==0?' hidden':'')+'>'+hero+'<div class="stat"><div><b>Level '+lv+'</b><span class="small">'+into+' / 200 XP</span></div><div><b>'+(S.best===null?"–":S.best+"%")+'</b><span class="small">Best score</span></div><div><b>'+S.hist.length+'</b><span class="small">Quizzes</span></div><div><b>'+(S.dstreak||0)+'</b><span class="small">Day streak</span></div></div>'+
+ '<button class="ghost" id="gl" style="display:flex;align-items:center;gap:12px;text-align:left"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="18" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="23" cy="23" r="18" fill="none" stroke="var(--ok)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(113.1*Math.min(dayN().n/(S.goal||10),1))+' 113.1" transform="rotate(-90 23 23)"/></svg><span><b>Daily goal: '+Math.min(dayN().n,S.goal||10)+' / '+(S.goal||10)+'</b><br><span class="small">'+(dayN().n>=(S.goal||10)?"Goal reached. Great work!":"Tap to change goal")+'</span></span></button>'+'<h3>Topics</h3><div class="chips" id="ct"></div><h3>Questions</h3><div class="chips" id="cc"></div><h3>Options</h3><div class="chips" id="co"></div>'+
+ '<button class="primary" id="go"'+(n?'':' disabled')+'>Start ('+n+' questions)</button>';
+ if(S.mist.length)h+='<button class="ghost" id="mb">Practice mistake bank ('+S.mist.length+')</button>';
+ if(dueList().length)h+='<button class="ghost" id="du">Review due today ('+dueList().length+')</button>';
+ if(S.star.length)h+='<button class="ghost" id="sq">Starred questions ('+S.star.length+')</button>';
+ h+='<button class="ghost" id="sm">🎯 Smart practice (weak spots)</button><button class="ghost" id="stb">Study mode (flashcards)</button></div><div class="pg" id="p2"'+na+(tab!==1?' hidden':'')+'><h3>Challenge a friend</h3><p>Every challenge has its own unique code, and you have a player code too: <b>'+S.pid+'</b></p><button class="primary" id="ch">⚔️ Create or enter a challenge</button><h3>Game modes</h3><button class="ghost" id="spb">⚡ 60-second sprint</button><button class="ghost" id="sv">💀 Survival (3 lives)</button><button class="ghost" id="qd">📅 Question of the day</button></div><div class="pg" id="p3"'+na+(tab!==2?' hidden':'')+'><h3>AI coach</h3><p>Powered by Claude. It works when this app is opened inside Claude, and asks your permission the first time.</p><button class="primary" id="ai1">💬 Ask the AI tutor</button><button class="ghost" id="ai2">🧠 Explain my mistakes</button><button class="ghost" id="ai3">✨ Make a quiz on any topic</button></div><div class="pg" id="p4"'+na+(tab!==3?' hidden':'')+'>'+report();
+ if(S.hist.length>1){var hs=S.hist.slice(-10),pts=hs.map(function(x,i){return(i*(280/Math.max(hs.length-1,1))+10)+","+(60-x*0.5)}).join(" ");h+='<h3>Recent scores</h3><svg viewBox="0 0 300 70" width="100%" role="img" aria-label="Recent score trend"><polyline points="'+pts+'" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>'}
+ var ks=Object.keys(S.stats);
+ if(ks.length){h+='<h3>Accuracy by topic</h3>';ks.forEach(function(t){var s=S.stats[t],p=Math.round(s[0]/s[1]*100);h+='<div class="topic" style="display:block"><div class="row"><span>'+esc(t)+'</span><b>'+p+'%</b></div><div class="pill"><i style="width:'+p+'%"></i></div></div>'})}
+ var bd=[["First quiz",S.hist.length>=1],["10 quizzes",S.hist.length>=10],["Perfect score",S.perf>0],["5 in a row",S.bs>=5],["3-day streak",S.dstreak>=3],["Level 5",S.xp>=800],["Goal hit today",dayN().n>=(S.goal||10)],["Sprint 10+",(S.sprint||0)>=10],["Level 10",S.xp>=1800],["7-day streak",S.dstreak>=7],["Explorer",Object.keys(S.stats).length>=8],["Survivor 10",(S.surv||0)>=10],["Challenger",(S.chn||0)>=1],["100 answered",Object.keys(S.stats).reduce(function(a,t){return a+S.stats[t][1]},0)>=100]];
+ var w0=wk(0),w1=wk(7);if(w0[0]){var ac=Math.round(w0[1]/w0[0]*100),df=w1[0]?ac-Math.round(w1[1]/w1[0]*100):null;h+='<h3>This week</h3><div class="stat"><div><b>'+w0[0]+'</b><span class="small">Answered</span></div><div><b>'+ac+'%</b><span class="small">Accuracy</span></div><div><b>'+(df===null?"–":(df>=0?"+":"")+df)+'</b><span class="small">vs last week</span></div></div>'}
+ h+='</div><div class="pg" id="p5"'+na+(tab!==4?' hidden':'')+'><div class="hero" style="text-align:center"><div class="av" style="margin:0 auto 8px;width:78px;height:78px;font-size:3rem">'+pf.a+'</div><b style="font-size:1.4rem">'+esc(pf.n)+'</b><br><span>'+ttl()+' · Level '+lv+' · '+S.xp+' XP</span><br><span style="font-size:.85rem">Player code: <b style="display:inline">'+S.pid+'</b></span></div><div class="stat"><div><b>'+(S.dstreak||0)+'🔥</b><span class="small">Day streak</span></div><div><b>'+(S.perf||0)+'</b><span class="small">Perfect scores</span></div><div><b>'+(S.sprint||0)+'</b><span class="small">Sprint best</span></div></div><h3>Badges</h3><div class="chips">'+bd.map(function(b){return '<span class="chip" aria-pressed="'+b[1]+'" style="opacity:'+(b[1]?1:.4)+'">'+b[0]+'</span>'}).join('')+'</div>';
+ h+='<button class="ghost" id="mk">Make questions from a file</button><button class="ghost" id="ed">Add your own questions ('+S.custom.length+')</button><button class="ghost" id="sh2">Study sheet</button><button class="ghost" id="rs">Reset progress</button><button class="ghost" id="lo">Log out</button></div>';
+ app.innerHTML=h;
+ var ct=document.getElementById("ct");topics().forEach(function(t){chip(t,isSel(t),function(){sel[t]=!isSel(t);home()},ct)});
+ var cc=document.getElementById("cc");[5,10,0].forEach(function(v){chip(v===0?"All":String(v),cnt===v,function(){cnt=v;home()},cc)});
+ var co=document.getElementById("co");
+ chip(exam?"Exam mode":"Practice mode",true,function(){exam=!exam;home()},co);
+ chip("Timer 20s",timed,function(){timed=!timed;home()},co);
+ chip("Shuffle",shuffle,function(){shuffle=!shuffle;home()},co);
+ chip(S.mute?"Sound off":"Sound on",!S.mute,function(){S.mute=!S.mute;save();home()},co);
+ chip(mus?"Music on":"Music off",!!mus,function(){music(!mus);home()},co);
+ ACC.forEach(function(a,i){var lk=lvl()<a[1];chip((lk?"🔒 ":"")+a[0]+(lk?" (Lv "+a[1]+")":""),(S.acc||0)===i,function(){if(!lk){S.acc=i;save();home()}},co)});
+ document.getElementById("go").onclick=function(){start(pl)};
+ if(S.mist.length)document.getElementById("mb").onclick=function(){start(all().filter(function(q){return S.mist.indexOf(q.id)>=0}),true)};
+ if(dueList().length)document.getElementById("du").onclick=function(){start(dueList(),true)};
+ if(S.star.length)document.getElementById("sq").onclick=function(){start(all().filter(function(q){return S.star.indexOf(q.id)>=0}),true)};
+ document.getElementById("ed").onclick=editor;document.getElementById("mk").onclick=maker;document.getElementById("gl").onclick=function(){var g=[5,10,20,30];S.goal=g[(g.indexOf(S.goal||10)+1)%4];save();home()};
+ document.getElementById("stb").onclick=study;document.getElementById("spb").onclick=sprint;document.getElementById("qd").onclick=function(){var a=all();start([a[Math.floor(Date.now()/864e5)%a.length]],true)};document.getElementById("sh2").onclick=sheet;document.getElementById("ch").onclick=challenge;
+ [0,1,2,3,4].forEach(function(k){document.getElementById("t"+k).onclick=function(){if(tab===k)return;tab=k;document.querySelector(".tabs i").style.transform="translateX("+k*100+"%)";[0,1,2,3,4].forEach(function(j){document.getElementById("t"+j).classList.toggle("on",j===k);document.getElementById("p"+(j+1)).hidden=j!==k});var e=document.getElementById("p"+(k+1));e.style.animation="none";void e.offsetWidth;e.style.animation="rise .3s ease backwards";window.scrollTo(0,0)}});
+ document.getElementById("sm").onclick=smart;document.getElementById("ch").onclick=function(){challenge()};document.getElementById("sv").onclick=function(){survNext=3;start(shuf(pl),true)};document.getElementById("ai1").onclick=aiChat;document.getElementById("ai2").onclick=aiFix;document.getElementById("ai3").onclick=aiQuiz;var cz=document.getElementById("cz");if(cz)cz.onclick=function(){var x=15+Math.floor(Math.random()*26);S.xp+=x;S.chest=new Date().toDateString();save();confetti();toast("🎁 +"+x+" XP!");home()};document.getElementById("lo").onclick=function(){S.prof=null;save();home();login()};
+ var rs=document.getElementById("rs"),armed=false;rs.onclick=function(){if(!armed){armed=true;rs.textContent="Tap again to erase all progress and custom questions"}else{S={hist:[],mist:[],custom:[],stats:{},best:null,xp:0,lastDay:"",dstreak:0,perf:0,bs:0,star:[],sr:{},sprint:0,prof:S.prof,pid:S.pid};save();home()}};
+ document.getElementById("th").onclick=function(){var r=document.documentElement;var d=r.getAttribute("data-theme")?r.getAttribute("data-theme")==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.setAttribute("data-theme",d?"light":"dark");applyAcc()};
+}
+var rbk=null,chal=null,chalNext=null,surv=null,survNext=null,chalRc="",tab=0,qs=[],i=0,ans=[],pts=0,streak=0,bestStreak=0,tm=null,tl=20,ll=2;
+function start(list,all_){
+ var l=shuffle?shuf(list):list.slice();
+ qs=(cnt&&!all_)?l.slice(0,cnt):l;i=0;ans=[];pts=0;streak=0;bestStreak=0;ll=2;chal=chalNext;chalNext=null;surv=survNext;survNext=null;ask();
+}
+function stopT(){if(tm){clearInterval(tm);tm=null}}
+function ask(){
+ var q=qs[i];
+ app.innerHTML='<div class="bar"><i style="width:'+(i/qs.length*100)+'%"></i></div>'+
+ (timed?'<div class="bar t" style="margin-top:6px"><i id="tb" style="width:100%"></i></div>':'')+
+ '<div class="meta"><span>Question '+(i+1)+' of '+qs.length+'</span><span>'+esc(q.t)+(exam?"":" · "+pts+" pts")+(surv!==null?" · "+"❤️".repeat(Math.max(surv,0)):"")+'</span></div>'+
+ '<button class="tt" id="st" style="float:right;margin-top:10px" aria-label="Star this question">'+(S.star.indexOf(q.id)>=0?"★":"☆")+'</button><h2>'+esc(q.q)+'</h2><div id="o"></div><div id="f">'+(ll>0&&q.o.length>2?'<button class="ghost" id="ll">50/50 hint ('+ll+' left)</button>':'')+'</div>';
+ var o=document.getElementById("o");
+ var st=document.getElementById("st");st.onclick=function(){var x=S.star.indexOf(q.id);if(x>=0)S.star.splice(x,1);else S.star.push(q.id);save();st.textContent=x>=0?"☆":"★"};
+ var lb=document.getElementById("ll");if(lb)lb.onclick=function(){ll--;var w=[];q.o.forEach(function(t,k){if(k!==q.a)w.push(k)});shuf(w).slice(0,2).forEach(function(k){o.children[k].style.visibility="hidden"});lb.remove()};
+ q.o.forEach(function(t,k){var b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=function(){pick(k)};o.appendChild(b)});
+ if(timed){tl=20;stopT();tm=setInterval(function(){tl-=.1;var e=document.getElementById("tb");if(e)e.style.width=Math.max(tl,0)/20*100+"%";if(tl<=0)pick(-1)},100)}
+}
+function pick(k){
+ stopT();
+ var q=qs[i],right=k===q.a;ans.push(k);var T=dayN();T.n++;if(T.n===(S.goal||10)){confetti();toast("🎯 Daily goal reached!")}save();
+ if(right){streak++;bestStreak=Math.max(bestStreak,streak);if([3,5,8,12].indexOf(streak)>=0)toast("🔥 "+streak+" in a row!");pts+=10+Math.min(streak-1,5)*2;buzz(20);beep(1)}else{streak=0;if(surv!==null)surv--;buzz([40,40,40]);beep(0)}
+ var last=i===qs.length-1||(surv!==null&&surv<=0);
+ var go=function(){if(last){if(surv!==null)qs=qs.slice(0,ans.length);results()}else{i++;ask()}};
+ if(exam){go();return}
+ document.querySelectorAll(".opt").forEach(function(b,n){b.disabled=true;if(n===q.a)b.classList.add("ok");else if(n===k)b.classList.add("bad")});
+ document.getElementById("f").innerHTML='<div class="why"><b>'+(right?"Correct."+(streak>1?" Streak of "+streak+".":""):(k<0?"Time’s up.":"Not quite."))+'</b> '+esc(q.w||"")+'</div><div id="exd" class="why" hidden></div><button class="ghost" id="ex">🤖 Explain this with AI</button><button class="primary" id="nx" style="margin-top:10px">'+(last?"See results":"Next question")+'</button>';
+ document.getElementById("nx").onclick=go;
+ document.getElementById("ex").onclick=async function(){var b=this,d=document.getElementById("exd"),sm=await aiGet();d.hidden=false;if(!sm){d.textContent="AI help works only when this app is opened inside Claude.";return}b.disabled=true;d.textContent="Thinking…";try{var r=await sm("Explain simply, in under 70 words and plain text, why the correct answer is right. Question: "+q.q+" Choices: "+q.o.join(" | ")+" Correct: "+q.o[q.a]);d.textContent=r.text}catch(e){d.textContent=aiErr(e)}b.disabled=false};
+}
+function results(){
+ stopT();
+ var sc=0,by={};
+ qs.forEach(function(q,n){var r=ans[n]===q.a;S.sr=S.sr||{};var e=S.sr[q.id];if(!r)S.sr[q.id]={b:0,d:Date.now()+864e5};else if(e){e.b++;if(e.b>3)delete S.sr[q.id];else e.d=Date.now()+[1,3,7,14][e.b]*864e5}if(r){sc++;S.mist=S.mist.filter(function(x){return x!==q.id})}else if(S.mist.indexOf(q.id)<0)S.mist.push(q.id);by[q.t]=by[q.t]||[0,0];by[q.t][1]++;if(r)by[q.t][0]++;S.stats[q.t]=S.stats[q.t]||[0,0];S.stats[q.t][1]++;if(r)S.stats[q.t][0]++});
+ var pct=Math.round(sc/qs.length*100),R=70,C=2*Math.PI*R;
+ jingle(pct>=60);var msg=pct>=90?"Excellent work.":pct>=70?"Good job. A little review will get you higher.":pct>=50?"Decent start. Review the missed questions below.":"Keep practicing. Review below, then retry.";
+ var isBest=qs.length>=3&&(S.best===null||pct>S.best);if(isBest)S.best=pct;
+ if(qs.length>=3)S.hist.push(pct);S.hist=S.hist.slice(-30);var l0=Math.floor(S.xp/200);S.xp+=pts;var lvUp=Math.floor(S.xp/200)>l0;var dk=new Date().toISOString().slice(0,10);S.log=S.log||{};var e2=S.log[dk]||[0,0];e2[0]+=qs.length;e2[1]+=sc;S.log[dk]=e2;if((pct===100&&qs.length>=3)||lvUp){confetti();toast(lvUp?"⭐ Level up! You are level "+lvl():"💯 Perfect score!")}
+ var td=new Date().toDateString();if(S.lastDay!==td){var yd=new Date(Date.now()-864e5).toDateString();S.dstreak=S.lastDay===yd?S.dstreak+1:1;S.lastDay=td}
+ if(pct===100)S.perf=(S.perf||0)+1;if(surv!==null){S.surv=Math.max(S.surv||0,sc);surv=null}S.bs=Math.max(S.bs||0,bestStreak);save();
+ var h='<h1>Results</h1><svg class="ring" viewBox="0 0 170 170" role="img" aria-label="Score '+pct+' percent"><circle cx="85" cy="85" r="'+R+'" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="85" cy="85" r="'+R+'" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+(C*pct/100)+' '+C+'" transform="rotate(-90 85 85)"/><text x="85" y="88" text-anchor="middle" class="big">'+pct+'%</text><text x="85" y="112" text-anchor="middle" fill="var(--mute)" font-size="14">'+sc+' of '+qs.length+'</text></svg>'+
+ '<p style="text-align:center">'+msg+(isBest&&S.hist.length>1?" New best score!":"")+(lvUp?" Level up!":"")+'</p>'+
+ '<div class="stat"><div><b>+'+pts+'</b><span class="small">Points</span></div><div><b>'+bestStreak+'</b><span class="small">Best streak</span></div></div><h3>By topic</h3>';
+ Object.keys(by).forEach(function(t){h+='<div class="topic"><span>'+esc(t)+'</span><b>'+by[t][0]+' / '+by[t][1]+'</b></div>'});
+ var wr=qs.filter(function(q,n){return ans[n]!==q.a});
+ if(wr.length){h+='<h3>Review</h3>';qs.forEach(function(q,n){if(ans[n]!==q.a)h+='<div class="rev"><b>'+esc(q.q)+'</b><span class="small">Your answer: '+(ans[n]<0?"no answer (time ran out)":esc(q.o[ans[n]]))+'</span><br>Correct: '+esc(q.o[q.a])+'<br><span class="small">'+esc(q.w||"")+'</span></div>'})}
+ if(chal){S.chs=S.chs||{};S.chs[chal.seed]=sc;S.chn=(S.chn||0)+1;save();chalRc="RS-"+chal.seed+"-"+sc+"-"+qs.length+"-"+S.pid+"-"+(S.prof?S.prof.n:"P").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,8);h+='<h3>⚔️ Challenge result</h3><div class="rev"><b style="word-break:break-all">'+chalRc+'</b><span class="small">Send this result code to your friend so you can compare scores.</span></div><button class="primary" id="rcs">Share result code</button>'}
+ h+=(wr.length?'<button class="primary" id="rw">Retry missed questions</button>':'')+'<button class="'+(wr.length?'ghost':'primary')+'" id="ag">Back to start</button><button class="ghost" id="sh">Share my score</button>';
+ app.innerHTML=h;
+ if(wr.length)document.getElementById("rw").onclick=function(){start(wr,true)};var rcs=document.getElementById("rcs");if(rcs)rcs.onclick=function(){shareText("My Quick Quiz challenge result: "+chalRc,rcs,"Copied to clipboard")};chal=null;
+ document.getElementById("ag").onclick=home;
+ document.getElementById("sh").onclick=function(){var t="I scored "+pct+"% ("+sc+"/"+qs.length+") on Quick Quiz!",b=this;if(navigator.share){navigator.share({text:t}).catch(function(){})}else{try{navigator.clipboard.writeText(t);b.textContent="Copied to clipboard"}catch(e){b.textContent=t}}};
+ window.scrollTo(0,0);
+}
+function editor(){
+ var h='<div class="row"><h1>Your questions</h1></div><p>Add questions on any topic. They are saved on this device.</p>'+
+ '<input id="et" placeholder="Topic (for example, Networks)" maxlength="30"><input id="eq" placeholder="Question" maxlength="200">'+
+ '<input id="e0" placeholder="Choice A" maxlength="80"><input id="e1" placeholder="Choice B" maxlength="80"><input id="e2" placeholder="Choice C" maxlength="80"><input id="e3" placeholder="Choice D" maxlength="80">'+
+ '<select id="ea" aria-label="Correct choice"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option><option value="3">Correct: D</option></select>'+
+ '<input id="ew" placeholder="Why is it correct? (optional)" maxlength="200"><p id="em" class="small" style="color:var(--bad)"></p>'+
+ '<button class="primary" id="ad">Save question</button>';
+ if(S.custom.length){h+='<h3>Saved</h3>';S.custom.forEach(function(c,n){h+='<div class="topic"><span>'+esc(c.t)+": "+esc(c.q)+'</span><button class="del" data-n="'+n+'">Delete</button></div>'})}
+ h+='<h3>Import from CSV</h3><p>Columns: topic, question, A, B, C, D, correct (A to D), explanation. Save a spreadsheet as CSV.</p><input id="ci" type="file" accept=".csv,.txt"><p id="cs" class="small"></p>';
+ h+='<button class="ghost" id="bk">Back</button>';
+ app.innerHTML=h;
+ document.getElementById("bk").onclick=home;
+ document.getElementById("ci").onchange=async function(){var f=this.files[0];if(!f)return;var n=importCSV(await f.text());editor();document.getElementById("cs").textContent=n?"Imported "+n+" questions.":"No valid rows found."};
+ document.querySelectorAll(".del").forEach(function(b){b.onclick=function(){var c=S.custom.splice(+b.dataset.n,1)[0];S.mist=S.mist.filter(function(x){return x!==c.id});save();editor()}});
+ document.getElementById("ad").onclick=function(){
+  var g=function(x){return document.getElementById(x).value.trim()},o=[g("e0"),g("e1"),g("e2"),g("e3")];
+  if(!g("et")||!g("eq")||o.some(function(x){return!x})){document.getElementById("em").textContent="Fill in the topic, the question and all four choices.";return}
+  S.custom.push({id:"c"+Date.now(),t:g("et"),q:g("eq"),o:o,a:+g("ea"),w:g("ew")});save();editor();
+ };
+}
+document.addEventListener("keydown",function(e){if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;var n=+e.key,os=document.querySelectorAll(".opt");if(n>=1&&n<=4&&os[n-1]&&!os[n-1].disabled&&os[n-1].style.visibility!=="hidden")os[n-1].click();else if(e.key==="Enter"){var x=document.getElementById("nx");if(x)x.click()}});
+document.addEventListener("visibilitychange",function(){if(!mus)return;try{document.hidden?mus.c.suspend():mus.c.resume()}catch(e){}});
+home();if(!S.prof)login();
+</script>
+</body>
+</html>
